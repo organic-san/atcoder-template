@@ -8,7 +8,7 @@ CXXFLAGS := -std=c++23 -O$(OPT) -g1 -Wall -Wextra -DLOCAL -D_GLIBCXX_DEBUG \
 # LDFLAGS := -fuse-ld=lld
 
 PCH_DIR := .pch
-PCH_H   := $(PCH_DIR)/bits/stdc++.h
+PCH_H   := $(PCH_DIR)/pch.h
 PCH_GCH := $(PCH_H).gch
 
 P ?= A
@@ -37,12 +37,11 @@ bt: $(P)
 
 $(PCH_GCH):
 	@mkdir -p $(dir $@)
-	@echo '#include <bits/stdc++.h>' > $(PCH_DIR)/gen.h
-	$(CXX) $(CXXFLAGS) -x c++-header $(PCH_DIR)/gen.h -o $@
-	@rm -f $(PCH_DIR)/gen.h
+	@echo '#include <bits/stdc++.h>' > $(PCH_H)
+	$(CXX) $(CXXFLAGS) -x c++-header $(PCH_H) -o $@
 
 %: %.cpp $(PCH_GCH)
-	$(CXX) $(CXXFLAGS) -I$(PCH_DIR) $(LDFLAGS) -o $@ $<
+	$(CXX) $(CXXFLAGS) -include $(PCH_H) $(LDFLAGS) -o $@ $<
 
 clean:
 	rm -f $(basename $(wildcard *.cpp))
